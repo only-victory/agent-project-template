@@ -10,7 +10,7 @@
 - `agent-loop.md`·`harness-design.md`·`kit/README.md`를 끝까지 읽어. (텍스트로: 스크린샷이면 정확 복사 안 됨)
 
 **1) 자동로드 지침 파일 식별**
-- 이 도구가 매 세션 자동으로 읽는 지침 파일 확인(Claude Code=루트 `CLAUDE.md` / 그 외=`AGENTS.md`·`.cursor/rules` 등).
+- 이 도구가 매 세션 자동으로 읽는 지침 파일 확인(공통=루트 `AGENTS.md`, Claude Code=`CLAUDE.md`가 `@AGENTS.md` import / 그 외 `.cursor/rules` 등).
 - 없으면 만들고, 있으면 그걸 써. `docs/`에만 두지 마(사람만 본다).
 
 **2) 레포 조사 (묻기 전에 먼저)**
@@ -27,7 +27,7 @@ A. **자동로드 지침 파일**
    - `agent-loop.md`는 **복사 대신 import**(예: `@agent-loop.md`). 미지원이면 핵심만 인라인. 파일은 짧게(<200줄).
    - 본문엔 매 작업 필요한 것만: 행동 MUST 요약 / **§2 검증(통과 = `./verify.sh` exit 0)** / 파일·모듈 짝 규칙 / 위험 작업 목록.
    - `harness-design.md`·`kit/`로 가는 **한 줄 포인터** + 로드 카나리 한 줄.
-   - `CLAUDE.template.md` 구조를 그대로 채워 쓰는 걸 권장.
+   - `CLAUDE.template.md` 구조를 그대로 채워 루트 `AGENTS.md`로 두고, `CLAUDE.md`엔 `@AGENTS.md` 한 줄만 두는 걸 권장(두 벌 금지).
 
 B. **강제 게이트(kit) 배선 제안**
    - `kit/verify.sh`를 2)에서 찾은 실제 검사로 채워 루트에 둘지 제안(비우면 의도적 fail = 검증 빈칸 차단).

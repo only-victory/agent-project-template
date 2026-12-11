@@ -55,7 +55,7 @@
 
 ```
 옵션 A: /spec 또는 /feature 명령 시 관련 PLAN·ADR·CHANGELOG를 자동 include
-         → CLAUDE.md §5에 "신규 작업 시 관련 과거 PLAN 첨부" 규칙 추가
+         → AGENTS.md §5에 "신규 작업 시 관련 과거 PLAN 첨부" 규칙 추가
 
 옵션 B: 외부 RAG 도구 연동 (Notion, Obsidian, 자체 임베딩)
          → guardrails.md AI/LLM 보안 섹션 기준 적용 필수

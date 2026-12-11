@@ -2,7 +2,7 @@
 
 > **파일명 유래**: `doc`(문서) + `sync`(동기화). 코드와 문서가 어긋나지 않게 맞추는 규칙이라 이 이름이다. 낡은 문서 = 오정보라는 문제의식에서 나왔다.
 
-> 목적: 구현이 바뀌면 명세·CLAUDE.md 등이 *낡지 않게*. 방식 = **탐지는 자동, 갱신은 사용자 승인**.
+> 목적: 구현이 바뀌면 명세·AGENTS.md 등이 *낡지 않게*. 방식 = **탐지는 자동, 갱신은 사용자 승인**.
 > 자동 덮어쓰기 금지(잘못된 구현이 명세를 오염시키고, 결정 의도가 사라짐). 사람이 승인한 것만 반영.
 
 ## 언제 (트리거)
@@ -17,9 +17,9 @@
 | API 엔드포인트·계약 | `docs/specs/API_SPEC.md` |
 | 데이터 구조·스키마 | `docs/specs/DB_SCHEMA.md` (또는 해당 문서) |
 | 아키텍처·인프라·데이터 흐름 | `docs/specs/ARCHITECTURE.md` |
-| 스택·구조·컨벤션·위험작업 결정 | `CLAUDE.md` §3·§4 + 관련 `docs/specs/decisions/ADR-*` |
+| 스택·구조·컨벤션·위험작업 결정 | `AGENTS.md` §3·§4 + 관련 `docs/specs/decisions/ADR-*` |
 | 제품 목표·범위·KPI | `docs/specs/PRD.md` |
-| 검증 방법·통과 기준 | `verify.sh` + `CLAUDE.md` §2 |
+| 검증 방법·통과 기준 | `verify.sh` + `AGENTS.md` §2 |
 | 작업 완료 | 해당 `docs/plans/PLAN-*.md` 상태 Done + `docs/plans/CHANGELOG.md` 한 줄 |
 | PLAN/PRD 문서 내용 수정 | 그 문서 헤더의 "최종 수정" 날짜를 오늘로 갱신(생성일·파일명은 유지) |
 | PLAN 새로 만듦 / 상태 바뀜 / 완료 | `docs/plans/INDEX.md` 행 추가·상태 갱신. **PLAN을 Done으로 닫는 시점에 반드시 묻는다**: "이 PLAN, 참조도 끝났나요? `archive/`로 옮길까요?" ─ 승인 시 이동(mv, 확인 권한) + INDEX 행을 "완료" 섹션으로. 자동 이동은 안 한다(참조 중인 문서의 링크가 깨질 수 있어 사람이 판단) |

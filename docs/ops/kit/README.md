@@ -10,7 +10,7 @@
 1. `verify.sh` → 루트, 실제 검사 명령으로 채움, `chmod +x verify.sh`.
 2. 이 템플릿의 `.claude/hooks/guard.sh`·`.claude/settings.json`을 같은 경로로 그대로 복사 (둘 다 커밋).
 3. `ci.example.yml` → `.github/workflows/verify.yml` (또는 쓰는 CI로 이식).
-4. `CLAUDE.md` §2를 **"통과 = `./verify.sh` exit 0"** 한 줄로 단순화.
+4. `AGENTS.md` §2를 **"통과 = `./verify.sh` exit 0"** 한 줄로 단순화.
 
 ## 왜 보편적인가
 스택이 바뀌어도 게이트는 안 바뀐다: 바뀌는 건 `verify.sh` 안의 명령뿐.

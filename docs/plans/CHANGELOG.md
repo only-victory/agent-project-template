@@ -1,5 +1,21 @@
 # CHANGELOG
 
+## v2.52.0: 2026-12-11
+### Claude Code는 AGENTS.md를 같이 읽지 않았다: 최신 도구 대조 + v2.51 잔여
+- 배경: 사용자 요청으로 Claude Code·Gemini CLI·Codex 최신 문서와 대조 검토(2026-12-11). 틀린 안내 3건 + 낡은 구조 확인, 사용자 승인 후 반영
+- 변경:
+  · 신규 `AGENTS.md`: 기존 CLAUDE.md 본문 이동(머리말만 "모든 도구 공통 정본"으로 교체, 로드 카나리는 Claude 전용이라 CLAUDE.md로)
+  · `CLAUDE.md`: `@AGENTS.md` + Claude Code 전용 2줄(로드 카나리, 명령·훅·권한 위치). import 깊이 CLAUDE→AGENTS→docs 2단(한도 4단)
+  · 참조 갱신: prd.template 2, handoff-guide, doc-sync 3, ui-tokens, model-calibration 3, kit/README, gas-clasp.sh, ops-init, agent-loop 3, memory-context 2, ci.example.yml(미완성 슬롯 검사 대상), apply-loop 2, CLAUDE.template, README 5, GETTING-STARTED 6
+  · 틀린 안내 수정: GETTING-STARTED §3·§9("둘 다 읽는다"·cp 복사 권장 삭제, 도구별 읽는 파일 표기, Gemini CLI는 context.fileName 설정 안내), docs/ops/README 4줄(없는 루트 AGENTS.md·삭제된 kit 사본·spec-interview 상시 로드 오기), HOOKS.md("Claude Code 전용" → Claude에만 배선, 타 도구 미검증)
+  · `setup-check.sh`: 슬롯 검사 대상 AGENTS.md, 무게 측정은 @import 재귀 추적. 31,946 → 32,396자(약 8.1k 토큰)
+  · 신규 `docs/ops/kit/gates.sh`: 게이트 4종 목록 정본. verify.sh·kit/verify.sh·verify.yml·weekly-audit.yml이 호출. settings.json allow에 `Bash(sh docs/ops/kit/gates.sh)`. guardrails "게이트 목록 한 곳" 줄·AGENTS §2·ci.example 주석을 gates.sh 기준으로
+  · `prd.template.md` 머리 "상위 문서" 칸, `/blueprint` 3단계에 채우기 지시. plan-status 판정 영향 없음 확인(템플릿 복사본이 착수로 정상 판정)
+  · `guardrails.md` 대화 어투 +1줄: 쉬운 말(ASD-STE100 일부)
+- 검증: ShellCheck warning+ 0, dash -n 전체, gates.sh exit 0, 실패 경로 2종 exit 1(필수칸 빈 착수 PLAN → spec-gate, 버전 불일치 → consistency-gate), verify.sh 전파 exit 1, settings.json 파싱, 낡은 참조 grep 0, em-dash 기존 예외 1곳만
+- 미검증: original-awk(BWK) 재실측은 이번 환경에 설치 불가로 생략. awk를 쓰는 plan-status·guard는 이번에 안 바뀜. Gemini CLI의 AGENTS.md 내 @import 처리, Windows에서 Git 없이 sh 훅이 도는지
+- 다음(v3): 명령 → 스킬, 상시 로드 축소, `<example>` 정리, 타 도구 훅 배선 실측
+
 ## v2.51.0: 2026-09-29
 ### 같은 판정을 네 곳이 따로 하고 있었다: 감사 2순위 + 외부 검토 반영
 - 배경: v2.50 감사 잔여 + 외부 검토 3건(stop 훅 범례 오탐, session-start 경로·착수, .gitattributes). 검토 결과 셋 다 실마찰. 근본 원인은 상태 판정 로직 4벌(형제 누락 6회째)

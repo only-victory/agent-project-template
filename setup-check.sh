@@ -16,7 +16,7 @@ check() {
 
 echo ""
 echo "필수 (안 채우면 verify/CI 막힘):"
-check CLAUDE.md '<PROJECT_NAME>' "프로젝트명 (CLAUDE.md)"
+check AGENTS.md '<PROJECT_NAME>' "프로젝트명 (AGENTS.md)"
 check verify.sh 'verify.sh 미구현' "verify.sh 실제 검사 명령"
 
 echo ""
@@ -28,9 +28,17 @@ echo "컨텍스트 무게 (실마찰: 상시 로드 문서가 자라도 측정�
 LIMIT_CHARS=40000
 report=$(python3 - << 'PYC' 2>/dev/null
 import io, os
-fs = ['CLAUDE.md'] if os.path.exists('CLAUDE.md') else []
-if fs:
-    fs += [l[1:].strip() for l in io.open('CLAUDE.md', encoding='utf-8') if l.startswith('@') and os.path.exists(l[1:].strip())]
+# v2.52: CLAUDE.md → @AGENTS.md → @docs/... 처럼 import가 2단이 됐다. 재귀로 따라간다(Claude Code 한도 4단).
+fs = []
+def walk(f, d):
+    if d > 4 or f in fs or not os.path.exists(f):
+        return
+    fs.append(f)
+    base = os.path.dirname(f)
+    for l in io.open(f, encoding='utf-8'):
+        if l.startswith('@'):
+            walk(os.path.normpath(os.path.join(base, l[1:].strip())), d + 1)
+walk('CLAUDE.md' if os.path.exists('CLAUDE.md') else 'AGENTS.md', 0)
 sizes = {f: len(io.open(f, encoding='utf-8').read()) for f in fs}
 big = max(sizes, key=sizes.get) if sizes else '-'
 print(sum(sizes.values()), big, sizes.get(big, 0))
@@ -60,8 +68,8 @@ fi
 
 echo ""
 echo "권장 (완성형 지표):"
-check CLAUDE.md '<예: 핸들러' "코드 지형 §3"
-check CLAUDE.md '<예: prod 배포' "위험 작업 목록 §4"
+check AGENTS.md '<예: 핸들러' "코드 지형 §3"
+check AGENTS.md '<예: prod 배포' "위험 작업 목록 §4"
 if grep -E '^담당:' docs/ops/multi-agent.md 2>/dev/null | grep -q '<이름 또는 팀>'; then
   if grep -E '^담당:' docs/ops/multi-agent.md | grep -q '\[SINGLE-AGENT\]'; then
     echo "  [x] 에스컬레이션 경로 (single-agent 면제)"

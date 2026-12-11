@@ -36,6 +36,7 @@
       "Bash(git branch)",
       "Bash(./verify.sh)",
       "Bash(sh docs/ops/kit/*-gate.sh)",
+      "Bash(sh docs/ops/kit/gates.sh)",
       "WebFetch",
       "WebSearch"
     ],

@@ -8,7 +8,7 @@
 npx tsc --noEmit --skipLibCheck 2>/dev/null || echo "tsc 없음/JS 프로젝트: 건너뜀"
 
 # 푸시 가능 상태인지 dry 확인 (실제 push는 비가역 → verify에 넣지 말 것)
-# clasp push 자체는 '풀' 등급 위험작업 → CLAUDE.md §4 + 승인 후 수동 실행.
+# clasp push 자체는 '풀' 등급 위험작업 → AGENTS.md §4 + 승인 후 수동 실행.
 clasp status                    # 추적 파일 상태만 확인 (읽기 전용, 안전)
 
 # 골든셋 G(자동화)에서 멱등성·실패모드를 사람이 확인하도록 위임.

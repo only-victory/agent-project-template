@@ -2,7 +2,7 @@
 
 > **파일명 유래**: `calibration`(보정). 저울의 눈금을 맞추는 것처럼, 특정 모델의 **습관만** 맞춘다. 품질 하한을 만드는 파일이 아니다.
 
-> **⚠ 기본 꺼짐 (opt-in)**: 이 파일은 `CLAUDE.md`의 import 목록에 **없다.** 켜려면 `CLAUDE.md`에 `@docs/ops/model-calibration.md` 한 줄을 추가한다.
+> **⚠ 기본 꺼짐 (opt-in)**: 이 파일은 `AGENTS.md`의 import 목록에 **없다.** 켜려면 `AGENTS.md`에 `@docs/ops/model-calibration.md` 한 줄을 추가한다.
 > 훅과 같은 방식이다: 만들어두되 기본은 끄고, 사용자가 하나씩 검증하며 켠다.
 >
 > **최종 검토일: 2026-07-30. 실사용 검증 0회.** 아래 항목은 특정 모델 가이드에서 온 것이고 이 템플릿에서 재현된 마찰이 아니다.
@@ -59,7 +59,7 @@
 
 ## 3. 이 파일을 켤 때의 체크
 
-1. `CLAUDE.md` import 목록에 `@docs/ops/model-calibration.md` 추가
+1. `AGENTS.md` import 목록에 `@docs/ops/model-calibration.md` 추가
 2. `/memory`로 로드 확인
 3. 2~3세션 사용
 4. 체감 없음 → import 한 줄 삭제. 체감 있음 → `docs/plans/CHANGELOG.md`에 근거 1줄 기록

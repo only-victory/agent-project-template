@@ -2,7 +2,7 @@
 
 이 템플릿은 "AI 에이전트와 안전하게 협업"하기 위한 폴더 골격이다.
 세 관점이 폴더로 갈려 있다:
-- **루프(행동)**: 에이전트가 매 작업 따르는 절차: `CLAUDE.md` + `docs/ops/agent-loop.md`
+- **루프(행동)**: 에이전트가 매 작업 따르는 절차: `AGENTS.md` + `docs/ops/agent-loop.md`
 - **SDD(명세)**: 무엇을·왜·무엇이 끝인가: `docs/specs/`(제품) · `docs/plans/`(작업)
 - **하네스(강제)**: 말이 아니라 실제로 막는 게이트: `verify.sh` · `.github/` · `.claude/`
 - **품질(검증)**: 기술+의미 이중 검증: `verify.sh`(기술) + `golden-set.md`(/validate, 의미)
@@ -10,11 +10,11 @@
 
 ## 1) 1분 셋업
 1. 압축을 풀고 폴더 이름을 프로젝트명으로 바꾼다.
-2. `CLAUDE.md`·`README.md`의 `<...>` 슬롯을 채운다 (최소: 프로젝트명, 위험 작업 목록).
+2. `AGENTS.md`·`README.md`의 `<...>` 슬롯을 채운다 (최소: 프로젝트명, 위험 작업 목록).
 3. `verify.sh` 안의 한 줄을 이 프로젝트 실제 검사로 교체한다 (예: `npm run lint && npx tsc --noEmit && npm run build`).
 4. `docs/ops/multi-agent.md §5` 에스컬레이션 경로를 채운다 (담당·채널·방식).
 5. `sh setup-check.sh`로 빈칸이 없는지 확인한다. (남은 [ ] 항목을 채울수록 완성형)
-6. 끝. 에이전트가 `CLAUDE.md`를 자동으로 읽고 루프를 따른다.
+6. 끝. 에이전트가 `AGENTS.md`(Claude Code는 `CLAUDE.md` 경유)를 자동으로 읽고 루프를 따른다.
 
 > 멀티에이전트를 쓰지 않는 단순 프로젝트면 4번은 나중에 채워도 된다.
 
@@ -33,9 +33,9 @@ Claude Code면 슬래시 명령으로 줄일 수 있다:
 오타·문구 같은 사소한 일은 PRD 없이 바로 시켜도 된다(경량은 가볍게).
 
 ## 3) 도구별 차이
-- **Claude Code(터미널)**: `CLAUDE.md`/`AGENTS.md` 자동 로드, `@import`, `/memory`,
+- **Claude Code(터미널)**: `CLAUDE.md` 자동 로드(그 안의 `@AGENTS.md`로 정본을 읽음), `@import`, `/memory`,
   PreToolUse 가드(.claude/), 슬래시 명령 전부 작동.
-- **Antigravity 대화창**: `CLAUDE.md`를 "Always On 규칙"으로 등록해 사용.
+- **Antigravity**: 루트 `AGENTS.md`를 바로 읽음(따로 등록·복사 불필요).
   PreToolUse 가드·슬래시 명령은 미지원(verify.sh·CI로 대체).
 
 ## 4) 게이트를 단계로 올리기
@@ -84,13 +84,14 @@ Claude Code면 슬래시 명령으로 줄일 수 있다:
 전환 방법: `docs/ops/multi-agent.md §1` 역할 분리표대로 역할을 지정하고 시작.
 
 ## 9) 크로스툴(Antigravity·Cursor)에서 쓰려면
-이 템플릿은 Claude Code 기준 `CLAUDE.md`가 진입점이다. 다른 도구는:
-- Antigravity: `CLAUDE.md` 내용을 Rules에 **Always On**으로 등록(또는 `cp CLAUDE.md AGENTS.md`).
-- Cursor: `cp CLAUDE.md AGENTS.md` (AGENTS.md를 읽음).
-※ Claude Code는 CLAUDE.md와 AGENTS.md를 *둘 다* 자동으로 읽으니, **한쪽만 두기**(둘 다 두면 중복 로딩).
+지침 정본은 루트 `AGENTS.md` 하나다(v2.52). 복사본을 만들지 않는다: 두 벌이면 한쪽만 고쳐져 어긋난다.
+- Codex·Cursor·Antigravity: `AGENTS.md`를 그대로 읽음. 할 일 없음.
+- Gemini CLI: 기본은 `GEMINI.md`만 읽음. `.gemini/settings.json`에 `{"context": {"fileName": ["AGENTS.md"]}}`를 넣으면 `AGENTS.md`를 읽음.
+- Claude Code: `CLAUDE.md`가 있으면 `AGENTS.md`를 따로 읽지 않는다. 그래서 `CLAUDE.md` 첫 줄이 `@AGENTS.md`다(공식 권장 방식). `CLAUDE.md`엔 Claude 전용 내용만 둔다.
+- 훅(위험 명령 차단)은 도구마다 설정 위치·입력 형식이 달라 지금은 Claude Code에만 배선돼 있다.
 
 ## 10) 이 템플릿에 들어있는 원칙 문서
-- `CLAUDE.md`: 자동 로드 진입점. 모든 ops 문서를 import.
+- `AGENTS.md`: 지침 정본(모든 도구 공통). 상시 규율 문서를 import. `CLAUDE.md`는 이걸 import하는 Claude Code 진입점.
 - `docs/ops/agent-loop.md`: 루프 5단계 + MUST 행동 규율.
 - `docs/ops/guardrails.md`: 기술·UI·보안(웹 OWASP + AI/LLM OWASP)·HITL·퀄리티 게이트.
 - `docs/ops/multi-agent.md`: 역할 분리 · 퀄리티 게이트 3단계 · HITL 트리거 · 에스컬레이션.

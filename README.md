@@ -78,7 +78,7 @@ degit으로 가져와서 설치해줘. 그다음 setup-check.sh를 돌려서 채
 ### 방법 4: 이미 개발 중인 폴더에 얹기
 ```bash
 npx degit only-victory/agent-project-template /tmp/apt
-cp -r /tmp/apt/.claude /tmp/apt/docs /tmp/apt/CLAUDE.md /tmp/apt/verify.sh /tmp/apt/setup-check.sh .
+cp -r /tmp/apt/.claude /tmp/apt/docs /tmp/apt/AGENTS.md /tmp/apt/CLAUDE.md /tmp/apt/verify.sh /tmp/apt/setup-check.sh .
 ```
 그다음 Claude Code에게 `docs/ops/apply-loop.prompt.md` 지시대로 레포에 접목해 달라고 한다.
 
@@ -96,10 +96,10 @@ sh setup-check.sh
 claude
 
 # 3) 로드 확인 후 첫 작업
-#    /memory 로 CLAUDE.md 로드 확인 → /init-project 또는 /spec
+#    /memory 로 CLAUDE.md·AGENTS.md 로드 확인 → /init-project 또는 /spec
 ```
 
-채워야 할 핵심: `CLAUDE.md`의 `<PROJECT_NAME>`·위험작업, `verify.sh`의 실제 검사 명령.
+채워야 할 핵심: `AGENTS.md`의 `<PROJECT_NAME>`·위험작업, `verify.sh`의 실제 검사 명령.
 (verify.sh는 `docs/ops/kit/recipes/`에 스택별 시작점이 있다: 복붙 후 교체.)
 
 ---
@@ -107,7 +107,7 @@ claude
 ## 명령어 (Claude Code 슬래시 명령)
 
 > 터미널에서 `claude`로 접속한 환경에서 작동한다. 각 명령은 "자주 쓰는 지시"의 단축어일 뿐이라,
-> 명령 없이 평소 말로 시켜도 `CLAUDE.md`가 자동 로드돼 같은 루프를 따른다.
+> 명령 없이 평소 말로 시켜도 `AGENTS.md`(Claude Code는 `CLAUDE.md` 경유)가 자동 로드돼 같은 루프를 따른다.
 
 > **명령어를 외울 필요 없다.** 아래는 빠른 단축어일 뿐, 평소 말로 해도("버그 고치고 싶어", "어디까지 했지?") 맞는 흐름으로 연결된다. 모호하면 AI가 되묻고, 위험한 작업은 확인 후 실행한다.
 
@@ -137,7 +137,7 @@ claude
 
 **진입점 3개**
 - `GETTING-STARTED.md`: 여기서 시작 (입문 가이드)
-- `CLAUDE.md`: 에이전트 자동 로드 진입점 (아래 규율 6개 import, 4개는 명령 실행 시 지연 로딩)
+- `AGENTS.md`: 에이전트 지침 정본, 모든 도구 공통 (아래 규율 6개 import, 4개는 명령 실행 시 지연 로딩). `CLAUDE.md`는 이걸 import하는 Claude Code 진입점
 - `STACK-OPTIONS.md`: 스택·에셋 참고 카탈로그 (정보 제공용, 강요 아님)
 
 **docs/ops/ : 에이전트가 따르는 규율** (자동 로드 10 + 참조 7)
@@ -190,6 +190,7 @@ claude
 
 최근 주요 변경 (전체는 [CHANGELOG.md](./CHANGELOG.md) 참고):
 
+- **v2.52**: Claude Code는 AGENTS.md를 같이 읽지 않았다: 지침 정본을 AGENTS.md로(CLAUDE.md는 @import만) + 틀린 도구 안내 3건 수정 + 게이트 목록 gates.sh 하나로 + PLAN 상위 문서 칸 + 쉬운 말 규칙
 - **v2.51**: 같은 판정을 네 곳이 따로 하고 있었다: 상태 판정 단일화(status-vocab.conf + plan-status.sh) + stop 훅 범례 오탐·한글·공백 경로 수정 + session-start 경로·원장 + .gitattributes
 - **v2.50**: 막는다던 가드가 22개 중 15개를 통과시켰다: guard.sh 토큰 판정 재작성(51종 실측, dash·bash·macOS awk) + kit 사본 폐기 + force push 과차단 수정
 - **v2.49**: 읽기 전용이라던 규칙이 삭제를 통과시켰다: /doctor 실측 반영. 허용 규칙 접두 매칭 제거 + find 삭제형 차단 + 트립와이어 글자 단위 교정 + handoff-guide 분리

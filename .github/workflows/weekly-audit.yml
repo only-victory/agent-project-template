@@ -11,11 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: gates
-        run: |
-          sh docs/ops/kit/spec-gate.sh
-          sh docs/ops/kit/golden-gate.sh
-          sh docs/ops/kit/escalation-gate.sh
-          sh docs/ops/kit/consistency-gate.sh
+        run: sh docs/ops/kit/gates.sh   # 목록 정본은 gates.sh (v2.52)
       # 스택 정해지면 아래 주석을 풀고 스택에 맞게 교체 (G19 의존성 검사의 자동화)
       # - name: dependency-audit
       #   run: npm audit --audit-level=high   # 또는 pip-audit 등
