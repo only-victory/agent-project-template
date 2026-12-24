@@ -7,6 +7,7 @@
 - 아래 명령들은 **패턴**이다. 당신 프로젝트의 실제 명령으로 **교체**하라.
 - 도구 버전·플래그는 시간이 지나면 바뀐다. 박제하지 말고 프로젝트 기준으로 맞춰라.
 - 안 쓰는 단계는 지워라. 있는 척하는 빈 검사는 가짜 안전감이다(harness-design 참조).
+- 실패를 삼키는 꼬리표(`|| true`·`|| echo`·`--if-present`·`2>/dev/null`)를 붙이지 않는다. 검사가 실패해도, 아예 없어도 통과로 보인다(v2.53: 레시피 3곳에서 걷어냄).
 - 교체 후 반드시 한 번 로컬에서 돌려 `exit 0`이 나오는지 확인하라.
 
 ## 고르기
@@ -29,8 +30,8 @@
 
 ```sh
 # 예) Node 앱 + GAS 연동 레포
-npm ci && npm run lint && npx tsc --noEmit && npm test --if-present && npm run build   # web-node
-npx tsc --noEmit --skipLibCheck 2>/dev/null || true                                    # gas 정적 점검
+npm ci && npm run lint && npx tsc --noEmit && npm test && npm run build   # web-node
+npx tsc --noEmit --skipLibCheck                                           # gas 정적 점검
 clasp status                                                                            # gas 추적 상태
 ```
 

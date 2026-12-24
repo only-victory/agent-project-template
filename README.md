@@ -190,6 +190,7 @@ claude
 
 최근 주요 변경 (전체는 [CHANGELOG.md](./CHANGELOG.md) 참고):
 
+- **v2.53**: 하루 개발의 절반이 검사였다: 검사 단계 나누기·멈춘 검사 끊기 + 권한 "물어보기" 6개 제거 + 레시피의 가짜 통과 제거 + 런북 배포 순서(시험 서버) + 골든셋 G14·표 깨짐 수정
 - **v2.52**: Claude Code는 AGENTS.md를 같이 읽지 않았다: 지침 정본을 AGENTS.md로(CLAUDE.md는 @import만) + 틀린 도구 안내 3건 수정 + 게이트 목록 gates.sh 하나로 + PLAN 상위 문서 칸 + 쉬운 말 규칙
 - **v2.51**: 같은 판정을 네 곳이 따로 하고 있었다: 상태 판정 단일화(status-vocab.conf + plan-status.sh) + stop 훅 범례 오탐·한글·공백 경로 수정 + session-start 경로·원장 + .gitattributes
 - **v2.50**: 막는다던 가드가 22개 중 15개를 통과시켰다: guard.sh 토큰 판정 재작성(51종 실측, dash·bash·macOS awk) + kit 사본 폐기 + force push 과차단 수정

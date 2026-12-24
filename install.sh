@@ -21,7 +21,7 @@ else
   TMP=$(mktemp -d)
   git clone --depth 1 "https://github.com/$REPO.git" "$TMP"
   rm -rf "$TMP/.git"
-  cp -rn "$TMP"/. "$TARGET"/
+  cp -Rn "$TMP"/. "$TARGET"/
   rm -rf "$TMP"
 fi
 

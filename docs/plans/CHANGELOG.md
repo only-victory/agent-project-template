@@ -1,5 +1,22 @@
 # CHANGELOG
 
+## v2.53.0: 2026-12-24
+### 하루 개발의 절반이 검사였다: 검사 단계·권한 ask 축소·가짜 통과 제거·배포 순서
+- 배경: 실사용 레포(사내 서비스) 12/16 기록 실측(검사 약 4h/9h, 화면 테스트 91회 2h45m, 멈춘 실행 7회가 40%), 12/17 권한 질문 과다, 12/17 시험 서버·배포 문서 논의, 12/24 용어 144개 대조(반영 41·추가 9·제외 94). 사용자 승인 후 반영
+- 변경:
+  · `agent-loop.md` ④: 검사 단계 4줄 + 멈춘 검사 규칙(3배·제한 시간 약 1분). §1-3: 곁가지 일은 다른 세션에서
+  · `prd.template.md` §5 ②: 가장 가벼운 검사로 증명, 화면 테스트는 핵심 동선 3개 안팎
+  · `verifier.md`: 재검증은 고친 부분만(다른 곳은 verify.sh가 잡음)
+  · `settings.json` ask: `git add*`·`git commit*`·`git merge*`·`mv*`·`cp*`·`mkdir*` 제거(allow로 옮기지 않음: 기본 모드는 평소처럼 묻고 자동 모드는 분류기 판단). `Bash(git push *)` 추가(기존 `Bash(git push)`는 인자 없는 push만 잡았음). PERMISSIONS.md 표·원칙, run.md 커밋 안내 갱신
+  · 레시피: web-node `npm test --if-present` → `npm test`, gas-clasp·static-web의 `2>/dev/null || echo` 제거, recipes/README 예시·주의 갱신, web-node에 화면 테스트 위치·제한 시간 주석
+  · `golden-set.md`: G12 +1줄(고치기 전 실패 확인), G14 세부 질문 4줄을 제자리로, G15-G19를 코드 블록으로 닫음. `bugfix.md` 1줄
+  · `intent-routing.md`: `<example>`을 표 아래로
+  · `ops-runbook.template.md`: §1-1 배포 순서 신설(번호를 밀지 않으려 1-1로: /incident가 §3·§5를 가리킴), §4에 "안 돌아오는 것". `ops-init.md` 1줄
+  · `install.sh`: `cp -rn` → `cp -Rn` (새 ShellCheck SC2336 경고. 동작 같음)
+- 검증: ShellCheck warning+ 0, dash -n 전체, gates.sh exit 0, settings.json 파싱, 상시 로드 33,250자(v2.52 32,396자, 기준 40,000자), em-dash 기존 예외 1곳만, 코드 블록 짝 맞음. 레시피 실패 경로 실측: 테스트 없는 package.json에서 `--if-present` exit 0 / `npm test` exit 1, 테스트 있으면 exit 0
+- 미검증: 권한 변경 뒤 Claude Code가 실제로 덜 묻는지는 이 환경에서 못 돌림(공식 문서 근거: ask 규칙은 모든 모드에서 물음). 검사 단계 규칙의 시간 절감 효과는 아직 숫자 없음: 실사용 레포에서 재측정 필요
+- 다음: 샌드박스 자동 허용 모드 실사용 시험 후 검토. v3(명령 → 스킬, 상시 로드 축소, `<example>` 정리)는 그대로
+
 ## v2.52.0: 2026-12-11
 ### Claude Code는 AGENTS.md를 같이 읽지 않았다: 최신 도구 대조 + v2.51 잔여
 - 배경: 사용자 요청으로 Claude Code·Gemini CLI·Codex 최신 문서와 대조 검토(2026-12-11). 틀린 안내 3건 + 낡은 구조 확인, 사용자 승인 후 반영

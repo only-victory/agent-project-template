@@ -5,7 +5,8 @@
 # 전제: clasp 로그인됨, .clasp.json 있음, src는 TS면 로컬 트랜스파일.
 
 # (TS 사용 시) 타입체크: push 전에 깨진 타입 차단
-npx tsc --noEmit --skipLibCheck 2>/dev/null || echo "tsc 없음/JS 프로젝트: 건너뜀"
+# JS 프로젝트면 이 줄을 지운다. "|| echo 건너뜀"으로 두지 않는다: 타입 오류가 나도 통과로 보인다(v2.53)
+npx tsc --noEmit --skipLibCheck
 
 # 푸시 가능 상태인지 dry 확인 (실제 push는 비가역 → verify에 넣지 말 것)
 # clasp push 자체는 '풀' 등급 위험작업 → AGENTS.md §4 + 승인 후 수동 실행.

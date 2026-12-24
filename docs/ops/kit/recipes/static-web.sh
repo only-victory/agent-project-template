@@ -5,8 +5,9 @@
 # npm ci && npm run build
 
 # (순수 정적): 빌드 없을 때 최소 검사
-# HTML 문법 깨짐 차단 (html-validate 등: 없으면 설치하거나 삭제)
-npx html-validate "**/*.html" 2>/dev/null || echo "html-validate 미설치: 건너뜀(도입 권장)"
+# HTML 문법 깨짐 차단 (html-validate 등). 안 쓸 거면 이 줄을 지운다.
+# "|| echo 건너뜀"으로 두지 않는다: HTML이 깨져도 통과로 보인다(v2.53)
+npx html-validate "**/*.html"
 
 # 죽은 내부 링크 차단 (선택)
 # npx linkinator ./ --silent --skip "^https?://" || true
