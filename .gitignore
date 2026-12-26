@@ -23,6 +23,9 @@ build/
 out/
 *.log
 
+# === 검사 실행 기록 (qa.sh) ===
+.qa/
+
 # === OS / 에디터 ===
 .DS_Store
 Thumbs.db

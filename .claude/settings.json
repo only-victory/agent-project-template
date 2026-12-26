@@ -37,6 +37,10 @@
       "Bash(./verify.sh)",
       "Bash(sh docs/ops/kit/*-gate.sh)",
       "Bash(sh docs/ops/kit/gates.sh)",
+      "Bash(sh docs/ops/kit/qa.sh last)",
+      "Bash(sh docs/ops/kit/qa.sh last *)",
+      "Bash(sh docs/ops/kit/qa.sh stats)",
+      "Bash(sh docs/ops/kit/qa.sh run verify -- ./verify.sh)",
       "WebFetch",
       "WebSearch"
     ],

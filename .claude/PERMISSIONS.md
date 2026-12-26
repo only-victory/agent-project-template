@@ -32,6 +32,7 @@ Claude Code는 기본적으로 bash 명령마다 사용자 승인을 받는다. 
 - allow 규칙은 `Bash(ls*)`처럼 붙여 쓰지 않는다. `ls*`는 `lsof`까지, `sh*gate.sh`는 `shred ...gate.sh`(파일 파쇄)까지 매칭된다. 정확 명령 `Bash(ls)` + 공백 인자 `Bash(ls *)` 두 줄로 쓴다.
 - 읽기 명령이라도 **쓰기·삭제 옵션**이 숨어 있으면 그 옵션을 ask로 끌어올린다(ask가 allow보다 먼저 판정). `find`의 `-delete`·`-exec`, `git diff/log/show`의 `--output`(파일 쓰기)이 그렇다.
 - 반대 방향도 같다: ask 규칙 `Bash(git push)`는 인자 없는 push만 잡는다. `git push origin main`까지 묻게 하려면 `Bash(git push *)`도 적는다(v2.53에서 추가. 강제 push는 deny가 먼저 막는다).
+- 명령을 감싸 실행하는 도구는 통째로 열지 않는다. `Bash(sh docs/ops/kit/qa.sh run *)`를 allow하면 `qa.sh run x -- <아무 명령>`이 확인 없이 통과한다. 그래서 `qa.sh`는 읽기 전용인 `last`·`stats`와 `run verify -- ./verify.sh` 한 줄만 정확히 허용했다(v2.54). 프로젝트의 테스트 명령도 같은 방식으로 한 줄씩 정확히 적는다.
 - 발견 경위: Claude Code `/doctor`가 이 템플릿의 settings.json에서 찾았다. guard.sh 차단 목록에도 find 삭제형이 없어 실제로 통과 가능한 구멍이었다.
 
 ## 보수적 설계 원칙 (중요)

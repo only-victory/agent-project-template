@@ -4,6 +4,7 @@
 
 - **verify.sh**: 이 레포의 "통과" 정의(스택 무관). 에이전트·CI·사람이 *같은 한 줄*을 호출.
 - **훅·권한은 kit에 사본을 두지 않는다**: 정본은 `.claude/hooks/guard.sh`·`.claude/settings.json`. 위험·비가역 명령 차단(PreToolUse, exit 2). *[Claude Code 어댑터]* (v2.50: kit 사본이 v2.47·v2.49 수정을 못 받아 폐기)
+- **qa.sh**: 검사를 감싸 돌린다(v2.54). 출력은 `.qa/`에 두고 대화에는 요약 한 줄과 실패 내용만. 시작 전 필요한 값 점검(`--need`), 건너뛴 검사는 미검증으로 표시(`--no-skip`이면 실패), 실행마다 걸린 시간 기록(`stats`). 쓰는 법은 파일 머리 주석.
 - **ci.example.yml**: (1)미완성 바인딩 차단 (2)verify 실행. *[GitHub Actions 어댑터: 교체 가능]*
 
 ## 설치
