@@ -1,5 +1,18 @@
 # CHANGELOG
 
+## v2.55.0: 2026-12-27
+### 감싸면 통과했다: guard.sh 래퍼·여러 줄 구멍 메움 + 시험 목록 상주
+- 배경: 12/27 월간 점검 첫 실행. guard.sh에 감싼 위험 명령 19종을 넣어 9종 통과 확인, 추가로 예약어·eval·여러 줄 27종 중 14종 오판 확인. 사용자 질문("물어보기 줄인 것 때문인가") → 무관, v2.50부터 있던 구멍. 사용자 승인 후 반영
+- 변경:
+  · `.claude/hooks/guard.sh` 4): 판정을 `check(자리)` 함수로 묶음. 구간 첫 말이 래퍼(sudo·doas·su·env·command·builtin·exec·eval·nohup·time·nice·ionice·chrt·taskset·xargs·parallel·timeout·stdbuf·flock·setsid·noglob·caffeinate·watch·busybox)·셸(sh·bash·zsh·dash·ksh·fish)·예약어(do·then·else·elif·if·while·until·!)면 뒤 토큰 중 rm·find·git·chmod·chown·chgrp·dd·mkfs* 자리마다 판정
+  · `guard.sh` 1)~3): JSON의 `\n`을 공백이 아니라 줄바꿈으로 꺼냄(줄마다 명령). 줄 끝 역슬래시는 이어 붙임. `\r`은 공백. 파이프·SQL·포크 폭탄 검사는 한 줄로 편 사본(flat)으로 그대로
+  · 신규 `.claude/hooks/guard-cases.txt`(막아야 함 61·통과해야 함 28), `.claude/hooks/guard-test.sh`(훅과 같은 JSON 입력, exit 값만 비교, 명령은 실행 안 함, 0건이면 실패)
+  · `docs/ops/kit/gates.sh`: 게이트 4종 뒤에 guard-test 한 줄(파일 없으면 건너뜀). verify.sh·CI 2종이 자동으로 따라옴
+  · `HOOKS.md`: guard.sh 고치면 목록에 경우를 더하고 시험을 돌린다
+- 검증: guard-test dash·bash 89/89, 이전 guard.sh는 같은 89종에 66/89(틀린 23종은 전부 "막아야 함"), 1회 약 1.2초. dash -n, gates.sh exit 0
+- 미검증: macOS 기본 awk(BWK). v2.50 때는 쟀지만 이번 환경엔 mawk뿐. guard-test.sh가 약해진 훅에서 exit 1을 내는지는 직접 재지 못함(이 환경이 .claude 파일 복사 명령을 막음). 대신 이전 훅을 같은 목록에 돌려 23종이 틀리는 것으로 확인. Windows(Git Bash) 미검증
+- 다음: Windows에서 Git Bash 없으면 훅이 PowerShell로 돌아 조용히 빠지는 문제(문서 근거만 있음, 실측 전). session-metrics의 SessionEnd 1.5초 제한
+
 ## v2.54.0: 2026-12-27
 ### 규칙은 이미 있었고, 고친 건 스크립트였다: qa.sh 도입
 - 배경: 실사용 레포 12/26 실측(기능별 검사 13~96분, 전체 화면 시험 357건 workers 1로 39~49분, 헛실패 재실행 23분, 권고 뒤 전체 재실행 32분, verify.sh 18회/커밋 5회, 전체 1번 출력 1,964줄 약 20만 자). 같은 날 그 레포에서 스크립트로 고쳐 출력 약 30줄·사전 점검 6초 확인. 부수 발견: 늘 건너뛰던 시험이 4일간 낡음, 막힌 실행의 정리 단계가 다른 실행의 시험 자료 8건 삭제, 시험·운영이 같은 프로젝트를 이름 앞글자로만 분리. 사용자 지시로 템플릿 반영

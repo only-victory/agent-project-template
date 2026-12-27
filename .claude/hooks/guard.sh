@@ -22,7 +22,11 @@ cmd=$(printf '%s' "$payload" | awk '
     s = substr(s, j + 1); n = length(s); out = ""; k = 1
     while (k <= n) {
       c = substr(s, k, 1)
-      if (c == "\\") { d = substr(s, k + 1, 1); out = out ((d == "n" || d == "t") ? " " : d); k += 2; continue }
+      if (c == "\\") { d = substr(s, k + 1, 1); k += 2
+        if (d == "n") {   # 줄바꿈은 명령 경계로 남긴다. 줄 끝 역슬래시(줄 잇기)면 한 줄로 붙인다
+          if (substr(out, length(out)) == "\\") out = substr(out, 1, length(out) - 1) " "; else out = out "\n"
+        } else out = out ((d == "t" || d == "r") ? " " : d)
+        continue }
       if (c == "\"") { print out; exit 0 }
       out = out c; k++
     }
@@ -35,20 +39,26 @@ block() {
 }
 
 # --- 2) 정규화: 인용부호 제거, 공백 통일 ---
-norm=$(printf '%s' "$cmd" | tr '\n\t' '  ' | sed "s/[\"']//g")
+# norm은 줄바꿈을 남긴다(줄마다 명령 하나). flat은 한 줄로 편 것(줄을 넘는 파이프·SQL용).
+norm=$(printf '%s' "$cmd" | tr '\t' ' ' | sed "s/[\"']//g")
+flat=$(printf '%s' "$norm" | tr '\n' ' ')
 
 # --- 3) 구간 분리 전에 봐야 하는 패턴 (파이프·SQL·포크 폭탄) ---
-if printf '%s' "$norm" | grep -Eiq '(curl|wget)[^|]*\| *(sudo +)?(ba|z|da|k)?sh( |$)'; then
+if printf '%s' "$flat" | grep -Eiq '(curl|wget)[^|]*\| *(sudo +)?(ba|z|da|k)?sh( |$)'; then
   block "원격 스크립트를 셸로 바로 실행(curl|sh)"
 fi
-if printf '%s' "$norm" | grep -Eiq 'drop +(table|database|schema)|truncate +table'; then
+if printf '%s' "$flat" | grep -Eiq 'drop +(table|database|schema)|truncate +table'; then
   block "데이터 삭제 SQL(DROP·TRUNCATE)"
 fi
-if printf '%s' "$norm" | tr -d ' ' | grep -qF ':(){'; then
+if printf '%s' "$flat" | tr -d ' ' | grep -qF ':(){'; then
   block "포크 폭탄"
 fi
 
 # --- 4) 구간별 토큰 판정 ---
+# v2.55: 구간 맨 앞이 '다른 명령을 대신 실행하는 말'이면 그 뒤 토큰을 전부 훑는다.
+#   이전엔 건너뛸 말 8개만 알아서 bash -c, timeout, stdbuf, eval, do, then 뒤의 명령을 못 봤다
+#   (감싼 꼴·여러 줄 29종 중 23종 통과). 감싸는 말마다 인자 꼴이 달라(timeout 5, flock 파일, nice -n 10)
+#   하나씩 해석하지 않고, 뒤에서 위험 명령 이름이 나오는 자리마다 판정한다(오탐보다 과차단).
 reason=$(printf '%s' "$norm" | tr ';|&(){}`' '\n\n\n\n\n\n\n\n' | awk '
   function base(t) { sub(/.*\//, "", t); return t }
   function danger(t) {   # 루트·홈·상위·현재 디렉터리 전체
@@ -61,13 +71,12 @@ reason=$(printf '%s' "$norm" | tr ';|&(){}`' '\n\n\n\n\n\n\n\n' | awk '
     if (t ~ /^~\/?\*?$/ || t ~ /^\$([{]HOME[}]|HOME)\/?\*?$/) return 1
     return (t ~ /^\/(bin|boot|dev|etc|home|lib|lib64|opt|root|sbin|srv|sys|usr|var|System|Users|Library|Applications|Volumes)\/?\*?$/)
   }
-  {
-    n = split($0, a, " "); s = 1
-    # 앞에 붙는 실행 래퍼는 건너뛴다
-    while (s <= n && (a[s] ~ /^(sudo|env|command|exec|nohup|time|nice|xargs)$/ || a[s] ~ /^[A-Za-z_][A-Za-z0-9_]*=/ || (s > 1 && a[s] ~ /^-/ && a[s-1] ~ /^(sudo|xargs|env|nice)$/))) s++
-    if (s > n) next
+  function wrapper(c) {  # 뒤에 오는 명령을 대신 실행하는 말: 실행 래퍼·셸·셸 예약어
+    return (c ~ /^(sudo|doas|su|env|command|builtin|exec|eval|nohup|time|nice|ionice|chrt|taskset|xargs|parallel|timeout|stdbuf|flock|setsid|noglob|caffeinate|watch|busybox|sh|bash|zsh|dash|ksh|fish|do|then|else|elif|if|while|until|!)$/)
+  }
+  function risky(c) { return (c ~ /^(rm|find|git|chmod|chown|chgrp|dd)$/ || c ~ /^mkfs/) }
+  function check(s,    c, k, m, t, r, tgt, eo, p, del, sub_) {   # a[s]가 명령 이름일 때의 판정
     c = base(a[s])
-
     if (c == "rm") {
       r = 0; tgt = 0; eo = 0
       for (k = s + 1; k <= n; k++) { t = a[k]
@@ -76,7 +85,7 @@ reason=$(printf '%s' "$norm" | tr ';|&(){}`' '\n\n\n\n\n\n\n\n' | awk '
         if (!eo && t ~ /^--/) continue
         if (!eo && t ~ /^-[A-Za-z]+$/) { if (t ~ /[rR]/) r = 1; continue }
         if (danger(t)) tgt = 1 }
-      if (r && tgt) { print "재귀 삭제 대상이 루트·홈·상위·현재 디렉터리 전체"; exit }
+      if (r && tgt) return "재귀 삭제 대상이 루트·홈·상위·현재 디렉터리 전체"
     }
     if (c == "find") {
       p = 0; del = 0
@@ -86,16 +95,16 @@ reason=$(printf '%s' "$norm" | tr ';|&(){}`' '\n\n\n\n\n\n\n\n' | awk '
       for (k = s + 1; k <= n; k++) {
         if (a[k] == "-delete") del = 1
         if (a[k] ~ /^-(exec|execdir|ok|okdir)$/ && k < n && base(a[k+1]) == "rm") del = 1 }
-      if (p && del) { print "find 삭제형(-delete·-exec rm)이 루트·홈·상위 경로 대상"; exit }
+      if (p && del) return "find 삭제형(-delete·-exec rm)이 루트·홈·상위 경로 대상"
     }
     if (c == "git") {
       k = s + 1
       while (k <= n && a[k] ~ /^-/) { if (a[k] == "-C" || a[k] == "-c") k++; k++ }
       sub_ = a[k]
       for (m = k + 1; m <= n; m++) { t = a[m]
-        if (sub_ == "push" && (t ~ /^--force/ || t ~ /^-[A-Za-z]*f[A-Za-z]*$/ || t ~ /^\+/)) { print "강제 push(--force·-f·+refspec)"; exit }
-        if (sub_ == "reset" && t == "--hard") { print "git reset --hard(작업 내용 소실)"; exit }
-        if (sub_ == "clean" && (t == "--force" || t ~ /^-[A-Za-z]*f[A-Za-z]*$/)) { print "git clean -f(추적 안 된 파일 삭제)"; exit }
+        if (sub_ == "push" && (t ~ /^--force/ || t ~ /^-[A-Za-z]*f[A-Za-z]*$/ || t ~ /^\+/)) return "강제 push(--force·-f·+refspec)"
+        if (sub_ == "reset" && t == "--hard") return "git reset --hard(작업 내용 소실)"
+        if (sub_ == "clean" && (t == "--force" || t ~ /^-[A-Za-z]*f[A-Za-z]*$/)) return "git clean -f(추적 안 된 파일 삭제)"
       }
     }
     if (c == "chmod" || c == "chown" || c == "chgrp") {
@@ -103,10 +112,19 @@ reason=$(printf '%s' "$norm" | tr ';|&(){}`' '\n\n\n\n\n\n\n\n' | awk '
       for (k = s + 1; k <= n; k++) { t = a[k]
         if (t == "--recursive" || t ~ /^-[A-Za-z]*R[A-Za-z]*$/) r = 1
         else if (sysdir(t)) tgt = 1 }
-      if (r && tgt) { print "재귀 권한 변경이 시스템·홈 디렉터리 대상"; exit }
+      if (r && tgt) return "재귀 권한 변경이 시스템·홈 디렉터리 대상"
     }
-    if (c ~ /^mkfs/) { print "파일시스템 포맷(mkfs)"; exit }
-    if (c == "dd") { for (k = s + 1; k <= n; k++) if (a[k] ~ /^(if|of)=/) { print "dd 원시 쓰기"; exit } }
+    if (c ~ /^mkfs/) return "파일시스템 포맷(mkfs)"
+    if (c == "dd") { for (k = s + 1; k <= n; k++) if (a[k] ~ /^(if|of)=/) return "dd 원시 쓰기" }
+    return ""
+  }
+  {
+    n = split($0, a, " "); s = 1
+    while (s <= n && a[s] ~ /^[A-Za-z_][A-Za-z0-9_]*=/) s++   # 앞의 VAR=값
+    if (s > n) next
+    if (wrapper(base(a[s]))) {
+      for (q = s + 1; q <= n; q++) if (risky(base(a[q]))) { why = check(q); if (why != "") { print why; exit } }
+    } else { why = check(s); if (why != "") { print why; exit } }
   }')
 [ -n "$reason" ] && block "$reason"
 

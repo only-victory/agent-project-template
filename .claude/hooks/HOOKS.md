@@ -11,6 +11,9 @@
 | `session-start.sh` | SessionStart | 세션 시작 시 로드맵 위치(루트·docs/specs·docs/plans의 ROADMAP*.md)·진행 중/막힌 PLAN(`plan-status.sh` 판정)·/run 원장 "다음 착수"·인수인계를 자동 주입 (위치 복원의 기계화) |
 | `plan-date-check.sh` | PostToolUse(Edit·Write) | PLAN/PRD 수정 후 "최종 수정" 날짜 미갱신이면 알림 (doc-sync 센서) |
 
+> `guard.sh`를 고치면(이 레포의 위험 명령을 더할 때 포함) `guard-cases.txt`에 경우를 더하고 `sh .claude/hooks/guard-test.sh`를 돌린다. `gates.sh`가 이 시험을 부르므로 verify.sh와 CI에서도 매번 잰다(v2.55: 목록을 안 남겨 감싼 명령 구멍을 석 달 못 봤다).
+> 훅은 보안 경계가 아니다: `python -c`나 스크립트 파일 안에 든 명령은 못 본다. 권한 설정과 사람 확인이 같이 있어야 한다.
+
 ## 기본 꺼짐 (만들어져 있음: 필요하면 켠다)
 
 ### stop-verify-gate.sh (Stop 훅): "검증 없이 마무리" 차단
